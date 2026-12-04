@@ -1,10 +1,8 @@
 {{ config(materialized='incremental') }}
 
-SELECT * FROM {{ source('staging', 'hosts') }}
-
+select * from {{ source('staging', 'hosts') }}
 {% if is_incremental() %}
-WHERE HOST_ID > (
-    SELECT COALESCE(MAX(HOST_ID), -1)
-    FROM {{ this }}
-)
+  where created_at > 
+            (select coalesce(max(created_at),'1900-01-01') from {{this}}) 
+
 {% endif %}
